@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Screening Room — Netflix Documentaries by Genre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12111A;
+    --surface:#1C1B27;
+    --surface-alt:#262536;
+    --ink:#F3F0E8;
+    --gold:#E7B24B;
+    --font-display:'Fraunces', Georgia, serif;
+    --font-body:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono:'IBM Plex Mono', Menlo, monospace;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:1000px; margin:0 auto; padding:30px 18px 48px; }
+
+  .eyebrow{
+    font-family:var(--font-mono);
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    font-size:.7rem;
+    color:var(--gold);
+    margin-bottom:12px;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:clamp(1.7rem, 5.5vw, 2.4rem);
+    margin:0 0 10px;
+    letter-spacing:-.01em;
+  }
+  .subtitle{
+    font-size:.96rem;
+    color:rgba(243,240,232,.72);
+    max-width:56ch;
+    margin:0 0 6px;
+    line-height:1.5;
+  }
+  .meta-line{
+    font-family:var(--font-mono);
+    font-size:.7rem;
+    color:rgba(243,240,232,.4);
+    margin-bottom:24px;
+  }
+
+  .tabs{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:2px 2px 6px;
+    margin-bottom:6px;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{ display:none; }
+  .tab-btn{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:9px 15px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.12);
+    background:var(--surface);
+    color:rgba(243,240,232,.68);
+    font-family:var(--font-body);
+    font-weight:500;
+    font-size:.83rem;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .tab-btn .dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--accent, var(--gold));
+    flex:0 0 auto;
+  }
+  .tab-btn .count{
+    font-family:var(--font-mono);
+    opacity:.55;
+    font-size:.78em;
+  }
+  .tab-btn.active{
+    background:var(--surface-alt);
+    color:var(--ink);
+    border-color:var(--accent, var(--gold));
+    box-shadow:inset 0 0 0 1px var(--accent, var(--gold));
+  }
+  .tab-btn:focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+  }
+
+  #sectionBlurb{
+    font-style:italic;
+    font-size:.86rem;
+    color:rgba(243,240,232,.55);
+    margin:8px 0 18px;
+    min-height:1.3em;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:14px;
+  }
+
+  .card{
+    position:relative;
+    overflow:hidden;
+    border-radius:14px;
+    background:var(--surface);
+    border:1px solid rgba(255,255,255,.06);
+    animation:fadeUp .4s ease both;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:4px;
+    background:var(--accent);
+    z-index:1;
+  }
+  .stub-row{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:13px 16px 11px 19px;
+    border-bottom:1px dashed rgba(255,255,255,.2);
+  }
+  .stub-row::before, .stub-row::after{
+    content:"";
+    position:absolute;
+    bottom:-7px;
+    width:14px; height:14px;
+    border-radius:50%;
+    background:var(--bg);
+    z-index:2;
+  }
+  .stub-row::before{ left:-7px; }
+  .stub-row::after{ right:-7px; }
+  .meta{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.03em;
+    color:rgba(243,240,232,.5);
+    white-space:nowrap;
+  }
+  .chip{
+    font-family:var(--font-mono);
+    font-size:.66rem;
+    letter-spacing:.03em;
+    padding:3px 8px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .card-body{ padding:14px 18px 18px 19px; }
+  .card-body h3{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:1.05rem;
+    line-height:1.3;
+    margin:0 0 7px;
+    color:var(--ink);
+  }
+  .classic{
+    display:inline-block;
+    font-family:var(--font-mono);
+    font-size:.62rem;
+    letter-spacing:.04em;
+    color:var(--gold);
+    margin-left:8px;
+    vertical-align:middle;
+    white-space:nowrap;
+  }
+  .desc{
+    font-size:.87rem;
+    line-height:1.5;
+    color:rgba(243,240,232,.72);
+    margin:0;
+  }
+
+  footer{
+    margin-top:30px;
+    padding-top:18px;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  footer p{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    line-height:1.7;
+    color:rgba(243,240,232,.42);
+    margin:0 0 4px;
+    max-width:70ch;
+  }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Now Screening · A Netflix Documentary Guide</div>
+  <h1>The Screening Room</h1>
+  <p class="subtitle">45 real stories from Netflix's documentary catalog, sorted into six genres so you can pick tonight's mood instead of scrolling for twenty minutes.</p>
+  <div class="meta-line">Curated Aug 2026 · tap a genre below</div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Documentary genres"></nav>
+  <div id="sectionBlurb"></div>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <p>Netflix's catalog changes constantly and varies by country — a few newer titles here may not be live on the India library yet. Worth a quick check in-app before you commit the evening.</p>
+    <p>Descriptions are original summaries, not official synopses.</p>
+  </footer>
+
+</div>
+
+<script>
+  const DATA = [
+    // TRUE CRIME
+    { t:"Kidnapped: Elizabeth Smart", y:"2026", k:"Film", g:"true-crime", d:"Elizabeth Smart narrates her own 2002 abduction — one of the rare true-crime docs where the survivor tells her own story on camera." },
+    { t:"The Investigation of Lucy Letby", y:"2026", k:"Film", g:"true-crime", d:"Revisits the neonatal nurse convicted of killing infants in her care, built around previously unseen police footage." },
+    { t:"The Murder of Rachel Nickell", y:"2026", k:"Series", g:"true-crime", d:"A 1992 murder on Wimbledon Common, witnessed by the victim's two-year-old son, and the flawed investigation that followed." },
+    { t:"The Crash", y:"2026", k:"Film", g:"true-crime", d:"A teenager's 100mph collision that killed two passengers — less about what happened than about why." },
+    { t:"Gone Girls: The Long Island Serial Killer", y:"2025", k:"Series", g:"true-crime", d:"The decade-long hunt for the killer behind the Gilgo Beach murders." },
+    { t:"Making a Murderer", y:"2015", k:"Series", g:"true-crime", d:"The case that kicked off the modern true-crime boom, following Steven Avery's conviction and its messy aftermath.", c:true },
+    { t:"Don't F**k with Cats", y:"2019", k:"Series", g:"true-crime", d:"Amateur internet sleuths track down a real killer who filmed his crimes and posted them online.", c:true },
+    { t:"Tiger King", y:"2020", k:"Series", g:"true-crime", d:"Big cats, a murder-for-hire plot, and Joe Exotic — the show that swallowed the 2020 lockdown whole.", c:true },
+
+    // NATURE & SCIENCE
+    { t:"The Dinosaurs", y:"2026", k:"Series", g:"nature", d:"Spielberg-produced, Morgan Freeman-narrated series rebuilding 165 million years of dinosaur evolution in next-gen CGI." },
+    { t:"David Attenborough: A Life on Our Planet", y:"2020", k:"Film", g:"nature", d:"Attenborough's own 'witness statement' — a lifetime of watching the natural world change, and what could still be saved.", c:true },
+    { t:"Our Planet", y:"2019–2025", k:"Series", g:"nature", d:"Two seasons tracking how climate change is reshaping ecosystems worldwide, narrated by Attenborough." },
+    { t:"My Octopus Teacher", y:"2020", k:"Film", g:"nature", d:"Oscar winner about a filmmaker's year-long bond with a wild octopus off the coast of South Africa.", c:true },
+    { t:"Chimp Empire", y:"2023", k:"Series", g:"nature", d:"An unprecedented look inside the politics and power struggles of one of the largest known wild chimp communities." },
+    { t:"Breaking Boundaries: The Science of Our Planet", y:"2021", k:"Film", g:"nature", d:"Attenborough and scientist Johan Rockström map how close Earth is to irreversible ecological tipping points." },
+    { t:"Night on Earth", y:"2020", k:"Series", g:"nature", d:"New low-light camera technology reveals how nocturnal animals actually behave after dark." },
+
+    // MUSIC & POP CULTURE
+    { t:"WHAM!", y:"2023", k:"Film", g:"music", d:"The rise of George Michael and Andrew Ridgeley, told largely through their own home movies and archives." },
+    { t:"jeen-yuhs", y:"2022", k:"Series", g:"music", d:"Two decades of raw, close-up footage tracking Kanye West from unsigned hopeful to global star." },
+    { t:"Homecoming", y:"2019", k:"Film", g:"music", d:"Beyoncé's landmark 2018 Coachella set, built from months of rehearsal footage most artists never show." },
+    { t:"Becoming Led Zeppelin", y:"2025", k:"Film", g:"music", d:"The band's own account of how four musicians became one of rock's most influential acts." },
+    { t:"The Greatest Night in Pop", y:"2024", k:"Film", g:"music", d:"The chaotic one-night recording session that produced the charity single We Are the World." },
+    { t:"Miss Americana", y:"2020", k:"Film", g:"music", d:"Taylor Swift on fame, public scrutiny, and finding her own voice after years of staying quiet." },
+    { t:"Selena y Los Dinos", y:"2025", k:"Film", g:"music", d:"Selena Quintanilla's own family tells her story, built from home videos and never-before-seen archives." },
+
+    // SPORTS
+    { t:"Formula 1: Drive to Survive", y:"2019–", k:"Series", g:"sports", d:"Behind-the-garage access to the F1 grid, following the rivalries and team politics behind every season." },
+    { t:"Queen of Chess", y:"2026", k:"Film", g:"sports", d:"Judit Polgár's rise to the top of a sport that insisted, loudly, that women couldn't compete at that level." },
+    { t:"The Redeem Team", y:"2023", k:"Film", g:"sports", d:"USA Basketball's 2008 Olympic comeback, told by the players who actually lived through it." },
+    { t:"The Deepest Breath", y:"2023", k:"Film", g:"sports", d:"A freediving world-record attempt and the love story behind it, shot with striking underwater cinematography." },
+    { t:"Pelé", y:"2021", k:"Film", g:"sports", d:"The definitive account of football's first global superstar, largely in his own words." },
+    { t:"Full Swing", y:"2023–", k:"Series", g:"sports", d:"Inside pro golf's biggest rivalries, following players through the pressure of a full season." },
+    { t:"Icarus", y:"2017", k:"Film", g:"sports", d:"An Oscar-winning doping experiment that spirals into uncovering a real Russian state sports scandal.", c:true },
+    { t:"The Last Dance", y:"2020", k:"Series", g:"sports", d:"Michael Jordan and the Bulls' final championship run, told with never-before-seen locker room footage.", c:true },
+
+    // BUSINESS, TECH & SOCIETY
+    { t:"Louis Theroux: Inside the Manosphere", y:"2026", k:"Film", g:"society", d:"Theroux embeds with the influencers redefining 'modern masculinity' for a young, mostly male online audience." },
+    { t:"Dynasty: The Murdochs", y:"2026", k:"Series", g:"society", d:"The real-life succession battle among Rupert Murdoch's children for control of his global media empire." },
+    { t:"The Social Dilemma", y:"2020", k:"Film", g:"society", d:"Former tech insiders explain how the platforms they helped build are engineered to hold your attention.", c:true },
+    { t:"Wild Wild Country", y:"2018", k:"Series", g:"society", d:"An Oregon town, a controversial guru, and the standoff that followed his commune's arrival next door.", c:true },
+    { t:"American Factory", y:"2019", k:"Film", g:"society", d:"A Chinese-owned factory reopens in Ohio, and two very different work cultures collide on the same floor." },
+    { t:"Buy Now: The Shopping Conspiracy", y:"2024", k:"Film", g:"society", d:"How fast fashion and planned obsolescence are engineered to keep people buying more than they need." },
+    { t:"High Score", y:"2020", k:"Series", g:"society", d:"The untold history of video games, from arcade cabinets to the console wars that followed." },
+    { t:"The Tinder Swindler", y:"2022", k:"Film", g:"society", d:"A con artist poses as a wealthy diamond heir to scam women he meets through a dating app.", c:true },
+
+    // FOOD & TRAVEL
+    { t:"Chef's Table", y:"2015–", k:"Series", g:"food", d:"One chef per episode, shot like art-house cinema — the series that made food docs prestige television." },
+    { t:"Street Food: Asia", y:"2019", k:"Series", g:"food", d:"Nine countries, nine street-food legends — including a stop in India alongside Thailand, Japan, and Vietnam." },
+    { t:"Street Food: Latin America", y:"2020", k:"Series", g:"food", d:"From Oaxaca to Buenos Aires, following the cooks behind the region's most-loved street dishes." },
+    { t:"Ugly Delicious", y:"2018", k:"Series", g:"food", d:"Chef David Chang argues about tacos, pizza, and fried chicken with chefs, friends, and the odd celebrity guest." },
+    { t:"High on the Hog", y:"2021", k:"Series", g:"food", d:"Traces African American cuisine back to its West African roots across four centuries." },
+    { t:"Cooked", y:"2016", k:"Series", g:"food", d:"Michael Pollan explores fire, water, air, and earth as the four building blocks of all cooking." },
+    { t:"Poisoned: The Dirty Truth About Your Food", y:"2023", k:"Film", g:"food", d:"An investigation into how often contaminated food actually makes it to American plates." }
+  ];
+
+  const GENRES = [
+    { key:"all", label:"All", accent:"#E7B24B", blurb:"Everything below, sorted into six moods — tap a tab to narrow it down." },
+    { key:"true-crime", label:"True Crime", accent:"#C1443C", blurb:"Cold cases, courtroom drama, and investigations that became cultural moments." },
+    { key:"nature", label:"Nature & Science", accent:"#4F9A67", blurb:"Big-budget wildlife filmmaking and planetary science, narrated by the best in the business." },
+    { key:"music", label:"Music & Pop Culture", accent:"#B569D6", blurb:"Concert films, band breakups, and the people behind the songs." },
+    { key:"sports", label:"Sports", accent:"#3F8FCB", blurb:"Locker-room access, comeback stories, and a scandal or two along the way." },
+    { key:"society", label:"Business, Tech & Society", accent:"#D6935B", blurb:"Money, power, and the systems shaping how people live and work." },
+    { key:"food", label:"Food & Travel", accent:"#DE6E8F", blurb:"Chefs, street stalls, and the cultures built around what people eat." }
+  ];
+
+  let active = "all";
+
+  function countFor(key){
+    return key === "all" ? DATA.length : DATA.filter(x => x.g === key).length;
+  }
+
+  function renderTabs(){
+    const tabsEl = document.getElementById('tabs');
+    tabsEl.innerHTML = GENRES.map(g => `
+      <button type="button" class="tab-btn${g.key===active ? ' active':''}" style="--accent:${g.accent}" data-key="${g.key}" role="tab" aria-selected="${g.key===active}">
+        <span class="dot"></span>${g.label}<span class="count">(${countFor(g.key)})</span>
+      </button>`).join('');
+
+    tabsEl.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        active = btn.dataset.key;
+        renderTabs();
+        renderGrid();
+        document.getElementById('sectionBlurb').textContent = GENRES.find(g => g.key === active).blurb;
+      });
+    });
+  }
+
+  function renderGrid(){
+    const gridEl = document.getElementById('grid');
+    const items = active === "all" ? DATA : DATA.filter(x => x.g === active);
+    gridEl.innerHTML = items.map((it, i) => {
+      const genre = GENRES.find(g => g.key === it.g);
+      return `
+      <article class="card" style="--accent:${genre.accent}; animation-delay:${Math.min(i*15,300)}ms">
+        <div class="stub-row">
+          <span class="meta">${it.y} · ${it.k.toUpperCase()}</span>
+          <span class="chip" style="color:${genre.accent}; background:${genre.accent}22;">${genre.label}</span>
+        </div>
+        <div class="card-body">
+          <h3>${it.t}${it.c ? '<span class="classic">★ CLASSIC</span>' : ''}</h3>
+          <p class="desc">${it.d}</p>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  renderTabs();
+  renderGrid();
+  document.getElementById('sectionBlurb').textContent = GENRES[0].blurb;
+</script>
+</body>
+</html>
